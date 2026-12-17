@@ -1,7 +1,7 @@
 # Golden Judgment V2 · 黄金判断
 
 > 一个面向现实问题的判断辅助 Skill：先判断，再决定要不要动手。
-> V2 为架构重构版（2.0.0），旧版 1.x 保留在 `main` 分支。
+> V2 为架构重构版（2.1.0：第二轮运行时链路修复），旧版 1.x 保留在 `main` 分支。
 
 ## 用途
 
@@ -13,7 +13,7 @@
 
 ```
 golden-judgment-v2/
-├── SKILL.md                     # 主入口（运行时第一加载，100 行调度规则）
+├── SKILL.md                     # 主入口（运行时第一加载，含 N0–N7 加载链硬门）
 ├── README.md / CHANGELOG.md / TEST-REPORT.md / MIGRATION-REPORT.md
 ├── architecture/                # 设计层（按需读取）
 │   ├── module-registry.md       # 模块触发总表（触发条件单一权威源）
@@ -23,11 +23,13 @@ golden-judgment-v2/
 │   ├── quality-gates.md
 │   ├── dependency-map.md
 │   ├── progressive-loading.md   # 渐进式读取与单一权威源
+│   ├── runtime-load-chain.md    # 运行时加载链节点契约（N0–N7，单一权威源）
 │   └── system-architecture.md
 ├── modules/M00…M12/module.md    # 13 个模块，每个含统一 14 项结构
-├── methods/                     # 10 个执行方法 + 注册表 + 触发矩阵
+├── methods/                     # 10 个方法 + 注册表 + 触发矩阵 + 跨引擎矩阵
 │   ├── method-registry.md
 │   ├── activation-rules.md      # 方法触发矩阵（单一权威源）
+│   ├── cross-engine-invocation-matrix.md  # 方法 × 模块（判断/执行用途）调用矩阵
 │   └── wbs|mece|smart|fmea|mvp|prioritization|critical-path|risk-register|decision-matrix|acceptance/method.md
 ├── templates/                   # T01–T22 + Action Plan
 │   ├── workflow/  modules/  methods/  final-deliverables/
@@ -36,14 +38,14 @@ golden-judgment-v2/
 │   ├── anti-shortcut-rules.md
 │   ├── uncertainty-management.md   # E1–E6 证据分级（单一权威源）
 │   └── output-validation.md
-└── tests/                       # 测试计划、用例、各组测试记录
+└── tests/                       # 测试计划、用例、各组测试记录、raw/ 原始输出证据
 ```
 
 ## 安装
 
 1. 将 `golden-judgment-v2/` 整个目录放入宿主 Agent 的 Skills 目录（例如 `~/.workbuddy/skills/golden-judgment-v2/`），或直接解压发布包。
-2. 确认 `SKILL.md` 的 frontmatter（`name: golden-judgment-v2`）被宿主识别为可调用 Skill。
-3. **不需要预先加载全部文件**：主入口只加载 `SKILL.md`，其他文件按 `SKILL.md §7 按需加载映射` 在触发时读取。
+2. 确认 `SKILL.md` frontmatter 顶层有 `name` 与 `description`（`name` 与目录名一致；`description` 必须在顶层，不能缩进在 `metadata` 下）。
+3. **不需要预先加载全部文件**：主入口只加载 `SKILL.md`，其他文件按 `SKILL.md §5` 的 N0–N7 运行时加载链在触发节点读取；每个节点的必读文件、失败处理与下一节点见 `architecture/runtime-load-chain.md`。
 
 ## 触发方式
 
@@ -67,7 +69,7 @@ golden-judgment-v2/
 |---|---|---|---|
 | M00 | 入口诊断 | 新任务必需 | T01 |
 | M01 | 路由 | 新任务必需 | T01 |
-| M02 | 判断基线 | 默认可跳过 | T02 |
+| M02 | 判断基线 | **默认启用·渐进获取**（可跳过/拒答留未知） | T02 |
 | M03 | 问题建模 | 判断任务必需 | T03 |
 | M04 | 证据与认知审查 | 条件 | T04 |
 | M05 | 机制/因果 | 条件 | T05 |
@@ -81,11 +83,18 @@ golden-judgment-v2/
 
 每个模块文件统一含 14 项：模块目标 / 第一性原理 / 职责边界 / 输入 / 调用条件 / 不调用条件 / 执行步骤 / 使用方法 / 输出结构 / 质量门槛 / 常见失败模式 / 与其他模块关系 / 跳过与重进入 / 测试用例。
 
+## 运行时加载链（N0–N7）
+
+用户请求 → N0 SKILL 入口 → N1 意图门槛 → N2 任务路由（M00/M01，必读 module-registry）→ N3 文件加载（模块文件+模板+专项质量文件）→ N4 方法扫描（active-invocation-control + activation-rules + 跨引擎矩阵 + 命中 method.md，写 T11）→ N5 模块执行（M02 默认渐进基线，再 M03–M10）→ N6 质量检查（anti-shortcut + output-validation，未过不得交付）→ N7 交付（M11/T10/T22）。
+
+硬门：未完成 N2 不得路由；未完成 N4 且无 T11 不得输出实质结论；未完成 N6 不得交付；未读文件必须声明，不得假装已读；T22 记录 `loaded_files`。
+
 ## 方法调用机制（防偷懒）
 
 - **触发矩阵** `methods/activation-rules.md`：按“问题特征 → 判断需求 → 应调用方法 → 触发理由 → 输出要求”匹配，**不看用户是否提到方法名**。
 - **注册表** `methods/method-registry.md`：10 个方法各自的问题、适用/不适用、输入、执行、输出、质量判断、关系。
-- **主动调用检查**（`SKILL.md §5` + `quality/active-invocation-control.md`）：输出任何实质结论前先做触发扫描，写入 Method Invocation Log（T11）；触发成立必须产出方法结构；不调用须记豁免理由。
+- **主动调用检查**（`SKILL.md §6` 硬门 + `quality/active-invocation-control.md`）：输出任何实质结论前先做触发扫描，写入 Method Invocation Log（T11）；触发成立必须产出方法结构；不调用须记豁免理由。
+- **跨引擎调用矩阵** `methods/cross-engine-invocation-matrix.md`：同一方法在判断引擎（写入 T03–T08，不产出执行计划）与执行引擎（T12–T21）的用途/输入/输出不同；WBS 与验收清单只在执行引擎产出。
 - **防伪调用**：只说“建议用 WBS”不算调用；必须有符合模板的实际结构产物。
 - **防偷懒**：`quality/anti-shortcut-rules.md` 约束反方必须呈现、假设不得写成事实、多 Agent 一致≠实证、信息不足不强下结论、禁伪精确。
 
@@ -104,7 +113,11 @@ golden-judgment-v2/
 
 ## 测试
 
-见 `TEST-REPORT.md`：L1/L2 检查通过，L3 独立上下文行为测试 30/30 通过；L4（真实用户全流程）与 L6（真实宿主安装触发）为 NOT TESTED。
+见 `TEST-REPORT.md`（第二轮已更新）：逐项标注证据等级（已执行且有原始输出 / 已执行无原始记录 / 仅静态 / 未执行），原始输出保存于 `tests/raw/round2/`。
+
+## 判断基线默认行为（2.1.0）
+
+判断/建议类任务默认先做 M02 判断基线，再进入深度分析；获取方式是渐进的：用户已表达的直接提取不重问；未表达且影响判断只问 1 个最关键问题；用户明确跳过则记录并继续；拒答/沉默保留未知、不编造、不追问；不要求用户填表。纯事实查询与纯执行规划不启用 M02。
 
 ## 使用限制
 

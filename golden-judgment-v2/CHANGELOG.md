@@ -1,5 +1,29 @@
 # CHANGELOG
 
+## 2.1.0 — 2026-12-18（第二轮架构审计与运行时修复）
+
+> 对抗式审查后的针对性修复，不推翻 2.0.0 文件体系；分支 `feature/golden-judgment-v2-rebuild`。
+
+### Fixed（修复）
+- **Frontmatter**：`description` 从 `metadata` 嵌套提升为顶层字段（2.0.0 实际 YAML 解析发现顶层无 description）；`version`/`author`/`license` 改扁平字段，`name` 与目录名一致。
+- **运行时加载链**：新增 `architecture/runtime-load-chain.md`（N0–N7 逐节点契约）；SKILL.md 新增 §5 加载链表与 5 条硬门；补齐 `quality/active-invocation-control.md`、`methods/activation-rules.md`、`methods/cross-engine-invocation-matrix.md`、`quality/anti-shortcut-rules.md`、`quality/output-validation.md`、`architecture/module-registry.md`、模块文件与模板的显式读取节点；读取失败按"硬阻断/软降级"统一格式声明。
+- **M02 判断基线默认行为**：由"默认可跳过"改为"判断类任务默认启用·渐进获取"（已表达直接提取；未表达且影响判断只问 1 个关键问题；明确跳过记 skip_reason；拒答/不答保留未知不编造）；T02 增加 partial/refused/提问记录/对下游影响；同步 registry、dynamic-routing、dependency-map、SKILL、README、测试。
+- **方法跨引擎调用**：新增 `methods/cross-engine-invocation-matrix.md`（10 方法 × 判断/执行引擎用途/输入/输出/区分点）；activation-rules 增加引擎判别；M06/M07/M08/M09/M10 与全部 method.md 建立指针。
+- **方法架构补强**：重写 `critical-path`、`prioritization`、`risk-register`、`acceptance` 为可执行步骤 + 可勾选质量门槛 + 反例；其余 6 个方法补跨引擎用途行。
+- **模块测试**：补齐 M01、M07、M09、M10、M11 五个独立模块测试（含输入/读取文件/预期/实际原始输出/判定/修复/回归）。
+- **测试可复核性**：TEST-REPORT 增加证据等级与原始记录路径；新增 `tests/raw/round2/` 保存独立上下文子 Agent 的原始输出；2.0.0 的无原始记录测试如实降级标注。
+- **T22 状态快照**：新增 `loaded_files` 与"加载缺口"字段，作为加载链可核验证据。
+
+### Added（新增）
+- `architecture/runtime-load-chain.md`
+- `methods/cross-engine-invocation-matrix.md`
+- `tests/module-tests/M01.md`、`M07.md`、`M09.md`、`M10.md`、`M11.md`
+- `tests/raw/round2/`（独立上下文行为测试原始输出）
+- `rebuild-audits/04-round2-architecture-audit.md`、`05-round2-change-list.md`
+
+### Changed（变更）
+- SKILL.md 主入口重排为 N0–N7 强制节点 + 硬门条款；"简单直答"若含建议/方案/计划/风险/分类/因果判断须升级为实质任务。
+
 ## 2.0.0 — 2026-12-18（架构重构）
 
 > 独立分支 `feature/golden-judgment-v2-rebuild`，旧版 1.x 保留在 `main`（原始 commit `e3fb745`）。

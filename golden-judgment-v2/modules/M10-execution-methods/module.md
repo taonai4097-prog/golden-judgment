@@ -6,7 +6,7 @@
 4. **输入要求**：Execution Route（T09）选定的方法子集；各方法的必需输入（缺失须标 blocked + 缺口，不伪造）。
 5. **调用条件**：由 M09 决定；仅调用被选中的方法。
 6. **不调用条件**：M09 未选中的方法一律不调用。
-7. **执行步骤**：按 M09 给的方法依赖拓扑序，逐个：①读 methods/activation-rules.md 与对应 method.md；②校验输入；③按方法流程产出结构；④套对应模板（T12–T21）；⑤自检质量门槛；⑥写入 Method Invocation Log（T11）。
+7. **执行步骤**：按 M09 给的方法依赖拓扑序，逐个：①读 methods/cross-engine-invocation-matrix.md 确认执行用途，再读 methods/activation-rules.md 与对应 method.md；②校验输入；③按方法流程产出结构；④套对应模板（T12–T21）；⑤自检质量门槛；⑥写入 Method Invocation Log（T11）。
 8. **使用的方法**：
    - WBS（T12）：多阶段/交付物 → 可分配可验收工作分解
    - MECE（T13）：分类/体系/范围完整性 → 互斥穷尽检查

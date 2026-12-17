@@ -65,7 +65,7 @@ M00 入口 · M01 路由 · M02 判断基线 · M03 问题建模 · M04 证据�
 | 节点 | 触发条件 | 必须读取（按顺序） | 读取失败处理 | 下一节点 |
 |---|---|---|---|---|
 | **N0** SKILL 入口 | 宿主按 frontmatter（name/description）识别并加载 | 本文件（已加载） | — | N1 |
-| **N1** 意图门槛 | 每个请求 | 本文件 §0、§8 | — | 简单直答→输出；否则 N2 |
+| **N1** 意图门槛 | 每个请求 | 本文件 §0、§9 | — | 简单直答→输出；否则 N2 |
 | **N2** 任务路由（M00→M01） | 非简单直答 | `modules/M00-intake/module.md` → `templates/workflow/T01-intake-route.md` → `architecture/module-registry.md`（首读，无它不得路由）→ `architecture/dynamic-routing.md` → `modules/M01-routing/module.md` | 缺 module-registry 或 dynamic-routing：**停止路由**，声明"未加载 X"，仅按 §3/§4 建最小路由并标低置信；缺其他：按 §2 摘要继续并记录缺口 | N3 |
 | **N3** 文件加载 | Route Decision 产出后 | 对 reachable_states 中每个模块：`modules/<ID>/module.md` → 其输出模板 `templates/...` → 专项文件（M04: `quality/uncertainty-management.md`；M06/M08: `methods/decision-matrix/method.md`；M07 涉风险: `methods/fmea/method.md`） | 缺模块文件：标 `blocked-missing-input`，**不得凭模块名编造流程**；缺模板：按 SKILL/模块字段最小集产出并声明"模板未加载" | N4 |
 | **N4** 方法扫描与调用 | 任何将输出实质结论/建议/方案/计划/分类/风险/原因判断的任务（判断与执行均触发） | `quality/active-invocation-control.md` → `methods/activation-rules.md` → `methods/method-registry.md` → `methods/cross-engine-invocation-matrix.md`（判别判断/执行用途）→ 命中方法的 `methods/<method>/method.md` → 对应模板 `templates/methods/T12–T21`（判断用途按其字段写入当前 T04–T08，**不输出执行计划**）；完成后写 T11 | 缺 active-invocation-control 或 activation-rules：**不得输出实质结论**，先声明缺失并重试读取；仍缺则只能给"待补证/待确认"，T11 标 blocked；缺 method.md：不得声称已调用，记 `blocked-missing-input` | N5 |
